@@ -1,0 +1,518 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{margin:0}[hidden]{display:none!important}</style></head><body>
+<title>Shahzadpur Travels Trip Timer</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* layout: header, trip entry beside live duration board, then trip log */
+:root{--bg:#eef2f1;--card:#fff;--fg:#12231f;--mute:#586a65;--line:#d3ddda;--accent:#0b6b52;--on:#fff;--board:#0f1c19;--amber:#7c5cff;--bad:#b3261e}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0b1211;--card:#131d1b;--fg:#e6efec;--mute:#93a6a0;--line:#26342f;--accent:#3fc59d;--on:#06201a;--board:#050a09;--bad:#ff8a80;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0b1211;--card:#131d1b;--fg:#e6efec;--mute:#93a6a0;--line:#26342f;--accent:#3fc59d;--on:#06201a;--board:#050a09;--bad:#ff8a80;color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font:15px/1.5 Inter,system-ui,sans-serif}
+main{max-width:980px;margin:auto;padding-block:24px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:grid;gap:18px}
+h1,h2,.big{font-family:"Barlow Condensed",sans-serif;margin:0;line-height:1.1}
+h1{font-size:2.2rem}h2{font-size:1.4rem}p{margin:0;color:var(--mute)}
+.top{display:grid;grid-template-columns:1.4fr 1fr;gap:18px}
+section,details{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:18px;min-width:0}
+form{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+label{display:grid;gap:4px;font-size:.8rem;font-weight:600;color:var(--mute);min-width:0}
+input,select{width:100%;min-width:0;font:inherit;padding:9px 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--fg)}
+button{font:inherit;font-weight:600;padding:9px 14px;border-radius:6px;border:1px solid var(--accent);background:transparent;color:var(--accent);cursor:pointer}
+button.main{background:var(--accent);color:var(--on)}
+:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+.wide{grid-column:1/-1}
+.board{background:var(--board);color:#e8f0ee;border-radius:10px;padding:22px;display:grid;align-content:center;gap:8px;text-align:center;min-width:0;overflow-wrap:anywhere}
+.big{font-size:4rem;color:var(--amber);font-variant-numeric:tabular-nums}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:10px}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;white-space:nowrap}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line)}
+th{font-size:.75rem;color:var(--mute)}
+.buses{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;margin-top:12px}
+summary{cursor:pointer;font-weight:600}
+#msg{color:var(--bad);min-height:1.4em}
+textarea{width:100%;height:120px;margin-top:10px}
+@media(max-width:720px){.top{grid-template-columns:1fr}form{grid-template-columns:1fr}}
+:root{--glass:rgba(255,255,255,.52);--edge:rgba(255,255,255,.85);--g1:#6fe3c1;--g2:#8cb8ff;--g3:#c9b6ff}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--glass:rgba(255,255,255,.07);--edge:rgba(255,255,255,.16);--g1:#0e6e56;--g2:#24407f;--g3:#3d2a6b}}
+:root[data-theme="dark"]{--glass:rgba(255,255,255,.07);--edge:rgba(255,255,255,.16);--g1:#0e6e56;--g2:#24407f;--g3:#3d2a6b}
+body{min-height:100vh;background:radial-gradient(circle at 8% 12%,var(--g1),transparent 42%),radial-gradient(circle at 92% 28%,var(--g2),transparent 45%),radial-gradient(circle at 45% 90%,var(--g3),transparent 45%),var(--bg);background-attachment:fixed}
+section,details,.board,header{background:var(--glass);border:1px solid var(--edge);border-radius:20px;backdrop-filter:blur(18px) saturate(150%);-webkit-backdrop-filter:blur(18px) saturate(150%);box-shadow:0 10px 34px rgba(0,30,25,.14)}
+header{padding:16px 20px}
+.board{color:var(--fg)}.big{color:var(--accent);font-size:5rem}
+input,select,textarea{background:var(--glass);border-color:var(--edge);border-radius:12px;box-shadow:inset 0 0 0 1px var(--line)}
+select option{background:var(--card);color:var(--fg)}
+button{border-radius:12px;transition:transform .15s}button:hover{transform:translateY(-1px)}
+kbd{font:600 .8rem Inter,sans-serif;border:1px solid var(--line);background:var(--glass);border-radius:5px;padding:1px 6px}
+@media(prefers-reduced-motion:reduce){button{transition:none}}
+.field{display:grid;gap:4px;font-size:.8rem;font-weight:600;color:var(--mute);position:relative;min-width:0}
+.field>button{text-align:left;color:var(--fg);border-color:var(--line);font-size:15px}
+.pop{position:absolute;top:100%;right:0;z-index:5;width:min(300px,86vw);padding:12px;background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:0 18px 44px rgba(0,0,0,.28)}
+.report{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.calhead{display:flex;justify-content:space-between;align-items:center;margin:8px 0;color:var(--fg);font-size:1rem}
+.calgrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center;font-size:.75rem}
+.calgrid button{aspect-ratio:1;padding:0;border-color:transparent;color:var(--fg);font-size:.9rem;position:relative}
+.calgrid button.now{border-color:var(--accent)}
+.calgrid button.on{background:var(--accent);color:var(--on)}
+.calgrid small{position:absolute;top:1px;right:2px;background:#7c5cff;color:#fff;border-radius:9px;min-width:15px;font-size:.62rem;line-height:15px}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-block:8px}
+.tiles div{background:var(--glass);border:1px solid var(--edge);border-radius:16px;padding:12px}
+.tiles span{display:block;color:var(--mute);font-size:.75rem}.tiles b{font-size:1.5rem}
+.seg{display:flex;gap:6px}.chips{display:flex;flex-wrap:wrap;gap:8px}
+@media(max-width:720px){.report{grid-template-columns:1fr}}
+section:has(#f){position:relative;z-index:4}
+[hidden]{display:none!important}
+.shell{display:grid;grid-template-columns:250px minmax(0,1fr);max-width:1250px;margin:auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.shell main{width:100%;padding-inline:0;align-content:start}
+#side{position:sticky;top:calc(env(safe-area-inset-top,0px) + 24px);align-self:start;margin:24px 18px 24px 0;padding:12px;display:grid;gap:8px;background:var(--glass);border:1px solid var(--edge);border-radius:22px;backdrop-filter:blur(18px) saturate(150%);box-shadow:0 10px 34px rgba(0,30,25,.14)}
+#side button{display:flex;justify-content:space-between;align-items:center;gap:8px;text-align:left;border-color:transparent;color:var(--fg)}
+#side button[aria-current="page"]{background:var(--accent);color:var(--on)}
+#side kbd{color:var(--mute);font-size:.65rem;white-space:nowrap}
+@media(max-width:820px){.shell{display:block}#side{position:static;margin:16px 0 0;grid-template-columns:1fr 1fr}#side kbd{display:none}}
+#side button{border:1px solid var(--edge);background:var(--glass);box-shadow:0 3px 10px rgba(0,30,25,.12),inset 0 0 0 1px var(--line);border-radius:14px;min-height:52px}
+#side button[aria-current="page"]{background:var(--accent)}
+#dash{display:grid;gap:18px;min-width:0}
+.clock{text-align:center}#clock{font:700 clamp(3rem,10vw,5.5rem)/1.1 "Barlow Condensed",sans-serif;color:var(--accent);font-variant-numeric:tabular-nums}#cdate{font-weight:600;font-size:1.1rem}
+.tiles.four{grid-template-columns:repeat(4,minmax(0,1fr));margin:0}@media(max-width:1000px){.tiles.four{grid-template-columns:1fr 1fr}}
+#bars{display:flex;align-items:flex-end;gap:8px;margin-top:12px}#bars div{flex:1;display:grid;justify-items:center;gap:4px;font-size:.72rem}#bars i{width:100%;min-height:3px;background:var(--accent);border-radius:6px 6px 0 0}
+#recent{padding-left:18px;overflow-wrap:anywhere}
+.shell main>header{text-align:center}
+.side2{display:grid;gap:18px;align-content:start;min-width:0}
+.board{padding:14px;gap:2px}.big{font-size:3rem}
+.time{display:flex;gap:6px}.time input{flex:1}
+.tp{width:min(320px,88vw);color:var(--fg)}.field:nth-of-type(odd) .tp{right:auto;left:0}
+.tgrid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;margin-block:6px}.tgrid button{padding:6px 0}
+#todayList,#topbus,#routes{padding-left:18px;overflow-wrap:anywhere}
+.full{grid-column:1/-1}
+#cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px;margin-top:10px}
+.card{display:grid;gap:2px;padding:12px;border:1px solid var(--line);border-radius:16px;background:var(--glass);min-width:0;overflow-wrap:anywhere}.card b{font-size:1.4rem;color:var(--accent)}.card span{font-size:.8rem;color:var(--mute)}
+.calgrid button{border:1px solid var(--line);background:var(--glass)}.calgrid button.on{background:var(--accent)}.calgrid button.has{border:2px solid var(--accent)}
+.calgrid em{display:block;font-style:normal;font-size:.62rem;font-weight:500}
+.thead{display:flex;justify-content:center;align-items:center;gap:6px;font-size:1.6rem}.thead button{font-size:2rem;padding:2px 14px}
+.tp{text-align:center}.tp .chips{justify-content:center}
+.dial{position:relative;width:100%;aspect-ratio:1;border-radius:50%;background:var(--bg);margin-block:8px}
+.dial button{position:absolute;width:12%;aspect-ratio:1;padding:0;border-radius:50%;border-color:transparent;color:var(--fg);font-size:.8rem;transform:translate(-50%,-50%);z-index:1}
+.dial button:hover{transform:translate(-50%,-50%) scale(1.15)}.dial button.main{background:var(--accent);color:var(--on)}
+.dial i{position:absolute;left:calc(50% - 1px);bottom:50%;width:2px;background:var(--accent);transform-origin:bottom}
+button:disabled{opacity:.45;cursor:default}#side kbd:empty{display:none}
+#f h3{margin:8px 0 0;font-size:1rem;color:var(--accent);border-bottom:1px solid var(--line);padding-bottom:4px}
+#f input,#f select,#f .field>button{min-height:46px}#f button{min-height:46px}
+#warn{color:var(--bad);font-weight:600}#warn:empty{display:none}
+#busPop{left:0;right:auto;width:min(380px,86vw);max-height:360px;overflow:auto;color:var(--fg)}
+.bgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-block:6px 12px}
+.bgrid button{display:grid;padding:4px;line-height:1.15;border-color:var(--line);color:var(--fg)}.bgrid small{font-size:.62rem;opacity:.7}.bgrid button.main{background:var(--accent);color:var(--on)}
+section:has(#f) h2,#clock2,#f label,#f .field,#f input,#f select,#f .field>button,#f input::placeholder{color:var(--accent)}
+.bgrid button{white-space:nowrap;font-size:.85rem;min-height:40px}
+#find{display:grid;gap:18px;min-width:0}.sgrid{grid-template-columns:repeat(auto-fill,minmax(90px,1fr))}
+.sum{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px;margin-bottom:12px}
+.calgrid button{width:100%;min-width:0}#f .calgrid button{min-height:0;padding:0;color:var(--fg)}#f .calgrid button.on{color:var(--on)}
+#pop{width:min(340px,90vw)}.calgrid{gap:5px}
+.bgrid button,#f .bgrid button{display:flex;align-items:center;justify-content:center;text-align:center;padding:4px;min-height:46px}
+.ap{align-self:center;min-width:2.2em;text-align:center;font-weight:700;font-size:.9rem;color:var(--accent)}
+.time .ap{margin-left:-3.4em;margin-right:0;width:2.8em;pointer-events:none;position:relative}.time input#dep,.time input#arr{padding-right:3.4em}
+#clock small{font-size:.28em;margin-left:.4em}#clock2 small{font-size:.65em;margin-left:.25em}
+@media(max-width:820px){
+#side{position:fixed;left:0;right:0;bottom:0;top:auto;z-index:20;margin:0;display:flex;overflow-x:auto;gap:6px;border-radius:18px 18px 0 0;background:var(--card);padding:8px max(8px,env(safe-area-inset-right,0px)) calc(8px + env(safe-area-inset-bottom,0px)) max(8px,env(safe-area-inset-left,0px))}
+#side button{flex:0 0 84px;justify-content:center;text-align:center;font-size:.72rem;line-height:1.25;min-height:58px;padding:6px 4px}
+.shell main{padding-bottom:110px}
+}
+@media(min-width:1100px){
+.shell{max-width:none;grid-template-columns:260px minmax(0,1fr);padding-left:24px;padding-right:24px}
+.shell main{max-width:none}
+.top{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}
+.report{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+}
+#busStatus{margin-bottom:0}#busStatus button{min-height:40px}
+/* high-contrast sidebar in both themes */
+#side{background:#0d3b30;border:1px solid #2f7d68}
+#side button{background:#15513f;color:#fff;border:1px solid #4a9a83;box-shadow:none}
+#side button:hover{background:#1d6a53}
+#side button[aria-current="page"]{background:#fff;color:#0b3d30;border-color:#fff}
+#side kbd{background:#0d3b30;color:#fff;border-color:#4a9a83}
+#side button[aria-current="page"] kbd{background:#0b6b52;color:#fff}
+/* visible box borders */
+:root{--line:#7f9e95;--edge:#8fb0a6}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--line:#4d7468;--edge:#47685f}}
+:root[data-theme="dark"]{--line:#4d7468;--edge:#47685f}
+section,details,header,.board,.card,.tiles div{border:1.5px solid var(--edge)}
+input,select,textarea{box-shadow:none;border:1.5px solid var(--line)}
+#f .field>button,.bgrid button,#f .bgrid button,.calgrid button{border:1.5px solid var(--line)}
+.bgrid button.main,.calgrid button.on,.calgrid button.has{border-color:var(--accent)}
+/* clock picker */
+.tp{width:min(350px,92vw);border:2px solid var(--accent);border-radius:24px}
+.thead{background:var(--accent);border-radius:16px;padding:8px;color:var(--on)}
+#f .thead button{color:var(--on);border:1.5px solid transparent;background:transparent;font-size:2.2rem;min-width:76px}
+#f .thead button.main{background:var(--card);color:var(--accent)}
+.dial{border:6px solid var(--accent);background:var(--card);margin-block:10px}
+#f .dial button{width:34px;height:34px;min-height:0;aspect-ratio:auto;padding:0;border:0;line-height:34px;font-size:.82rem;color:var(--fg)}
+#f .dial button:hover{background:var(--line)}
+#f .dial button.main{background:var(--accent);color:var(--on)}
+.dial::after{content:"";position:absolute;left:calc(50% - 5px);top:calc(50% - 5px);width:10px;height:10px;border-radius:50%;background:var(--accent)}
+/* light sidebar in light theme */
+:root:not([data-theme="dark"]) #side{background:#fff;border-color:#8fb0a6}
+:root:not([data-theme="dark"]) #side button{background:#eef7f4;color:#0b3d30;border-color:#7f9e95}
+:root:not([data-theme="dark"]) #side button:hover{background:#d8eee7}
+:root:not([data-theme="dark"]) #side button[aria-current="page"]{background:#0b6b52;color:#fff;border-color:#0b6b52}
+:root:not([data-theme="dark"]) #side kbd{background:#fff;color:#0b3d30;border-color:#7f9e95}
+@media(prefers-color-scheme:dark){
+:root:not([data-theme]) #side{background:#0d3b30;border-color:#2f7d68}
+:root:not([data-theme]) #side button{background:#15513f;color:#fff;border-color:#4a9a83}
+:root:not([data-theme]) #side button[aria-current="page"]{background:#fff;color:#0b3d30}
+:root:not([data-theme]) #side kbd{background:#0d3b30;color:#fff}
+}
+/* smaller calendar */
+@media(min-width:1100px){.report:has(#cal){grid-template-columns:400px minmax(0,1fr)}}
+#cal .calgrid button{aspect-ratio:auto;height:44px}#cal .calhead button{padding:4px 12px}
+#clock3 small{font-size:.35em;margin-left:.35em}
+/* black text inside boxes (light text in dark mode) */
+:root{--ink:#000}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--ink:#fff}}
+:root[data-theme="dark"]{--ink:#fff}
+#f input,#f select,#f .field>button,#f input::placeholder,#f .ap,#f button:not(.main){color:var(--ink)}
+#f input::placeholder{opacity:.7}
+button.danger{color:var(--bad);border-color:var(--bad)}
+</style>
+<div class="shell"><nav id="side" aria-label="Features"></nav>
+<main>
+<header><h1>Shahzadpur Travels Trip Timer</h1></header>
+<div id="dash">
+<section class="clock"><div id="clock">--:--:--</div><div id="cdate"></div></section>
+<div class="chips" id="quick"></div>
+<button type="button" id="statBtn" class="main" aria-expanded="false" aria-controls="dtiles">📈 Show today and month summary</button>
+<div class="tiles four" id="dtiles" hidden></div>
+<div class="report"><section><h2>Top buses this month</h2><ul id="topbus"></ul></section><section><h2>Route average this month</h2><ul id="routes"></ul></section></div>
+<div class="report"><section><h2>Last 7 days</h2><div id="bars"></div></section><section><h2>Recent trips</h2><ul id="recent"></ul></section></div>
+<section><h2>Buses with no trip today</h2><div id="idle" class="chips"></div></section>
+</div>
+<section id="xlpage"><h2>Excel download</h2><p>Choose a day or a month, check the numbers, then press Download.</p>
+<div class="chips" style="margin-block:12px"><button type="button" id="xd">Day</button><button type="button" id="xm">Month</button></div>
+<div class="row"><button type="button" id="xprev" aria-label="Previous">‹</button><h2 id="xperiod"></h2><button type="button" id="xnext" aria-label="Next">›</button></div>
+<div class="tiles" id="xtiles"></div><div class="chips" style="margin-block:10px" role="group" aria-label="File type"><button type="button" id="kFull">Full report (3 sheets)</button><button type="button" id="kList">Trip list only</button></div>
+<div class="scroll" style="margin-bottom:12px"><table><thead><tr><th>Date</th><th>Bus</th><th>From</th><th>To</th><th>Departed</th><th>Arrived</th><th>Travel time</th></tr></thead><tbody id="xrows"></tbody></table></div>
+<button type="button" id="xgo" class="main" style="width:100%">⬇️ Download</button><div id="xnote" role="status"></div></section>
+<div id="find">
+<section><h2>Search buses</h2><p>Pick one or more buses, choose the dates, then press Search.</p>
+<div id="sBuses" class="bgrid sgrid" role="group" aria-label="Buses"></div>
+<div class="chips"><button type="button" id="s7">Last 7 days</button><button type="button" id="s30">Last 30 days</button><button type="button" id="sMon">This month</button><button type="button" id="sNone">Clear buses</button></div>
+<div class="chips" style="margin-block:12px"><label>From date<input type="date" id="sFrom"></label><label>To date<input type="date" id="sTo"></label></div>
+<button type="button" id="sGo" class="main" style="width:100%">🔍 Search</button><div id="sMsg" role="status"></div></section>
+<section id="sResult" hidden><div class="row"><h2 id="sTitle"></h2><button type="button" id="sXl" class="main">⬇️ Download this report</button></div>
+<div id="sCards" class="sum"></div>
+<div class="scroll"><table><thead><tr><th>Date</th><th>Bus</th><th>From</th><th>To</th><th>Departed</th><th>Arrived</th><th>Travel time</th></tr></thead><tbody id="sRows"></tbody></table></div></section>
+</div>
+<div class="top">
+<section><div class="row"><h2>New trip</h2><strong id="clock2"></strong></div>
+<form id="f" novalidate>
+<div class="field"><label for="bus">Bus registration no.</label><div class="time"><input id="bus" list="regs" autocomplete="off" placeholder="Type e.g. 2880"><button type="button" id="busBtn" aria-label="Choose bus with mouse">🚌</button></div><datalist id="regs"></datalist><div id="busPop" class="pop" hidden></div></div>
+<div class="field">Departure date<button type="button" id="date" aria-haspopup="dialog"></button><div id="pop" class="pop" hidden></div></div>
+<label>From<select id="from"></select></label>
+<label>To<select id="to"></select></label>
+<button type="button" id="swap" class="wide">⇄ Swap From and To</button>
+<div class="field"><label for="dep">Departure time (HH:MM)</label><div class="time"><input id="dep" autocomplete="off" inputmode="numeric" maxlength="5"  placeholder="00:00"><output class="ap" id="depAP">--</output><button type="button" data-pick="dep" aria-label="Choose departure time with mouse">🕒</button></div><div class="pop tp" hidden></div></div>
+<div class="field"><label for="arr">Arrival time (HH:MM)</label><div class="time"><input id="arr" autocomplete="off" inputmode="numeric" maxlength="5"  placeholder="00:00"><output class="ap" id="arrAP">--</output><button type="button" data-pick="arr" aria-label="Choose arrival time with mouse">🕒</button></div><div class="pop tp" hidden></div></div>
+<label class="wide">Note (optional)<input id="note" maxlength="80" placeholder="e.g. traffic jam"></label>
+<label class="wide">Arrival day<select id="day"><option value="auto">Automatic (next day if arrival is earlier)</option><option value="0">Same day</option><option value="1">Next day</option><option value="2">After 2 days</option></select></label>
+<div id="warn" class="wide" role="status"></div>
+<button type="button" id="nowD">Departing now</button><button type="button" id="nowA">Arrived now</button>
+<button type="button" id="again">Repeat last route</button><button type="button" id="clear">Clear form</button>
+<button class="main wide">Save trip</button>
+<button type="button" id="undo" class="wide" hidden>Undo last save</button>
+<div id="msg" class="wide" role="status"></div>
+</form></section>
+<div class="side2"><div class="board"><div>Live clock</div><div class="big" id="clock3">--:--:--</div><div id="date3"></div></div>
+<div class="board" aria-live="polite"><div>Travel time</div><div class="big" id="dur">--:--</div><div id="sum">Enter departure and arrival time</div></div>
+<section><h2 id="stTitle">Bus status</h2><p id="busCount"></p><div id="busStatus" class="bgrid sgrid"></div></section>
+<section><h2 id="svTitle">Saved trips</h2><ul id="todayList"></ul></section></div>
+</div>
+<div class="report">
+<section><h2>Calendar</h2><div id="cal"></div></section>
+<section><div class="row"><h2 id="title">Report</h2><div class="seg"><button type="button" id="mDay">Day</button><button type="button" id="mMonth">Month</button></div></div>
+<div class="row"><select id="filter" style="width:auto" aria-label="Filter by bus"></select><button type="button" id="xl" class="main">Excel page →</button></div>
+<div class="tiles" id="tiles"></div><div id="rnote" role="status"></div></section>
+<section class="full"><div class="row"><h2 id="shTitle">Trip sheet</h2><button type="button" id="shDl" class="main">⬇️ Download this trip sheet</button></div><div id="shNote" role="status"></div>
+<div class="scroll"><table><thead><tr><th>Date</th><th>Bus</th><th>From</th><th>To</th><th>Departed</th><th>Arrived</th><th>Travel time</th><th>Note</th><th></th></tr></thead><tbody id="shRows"></tbody></table></div></section>
+<section class="full"><h2>Trip details</h2><div id="cards"></div></section>
+</div>
+<section><h2 id="th">Trips</h2><div class="chips" style="margin-block:10px"><button type="button" id="lAll">All dates</button><button type="button" id="lSel">Selected date only</button><button type="button" id="delShown" class="danger">🗑 Delete all shown</button><button type="button" id="delNo" hidden>Cancel</button></div><div id="delMsg" role="status"></div>
+<input id="search" placeholder="Search date, bus, place or note" aria-label="Search trips" style="margin-block:8px"><div class="scroll"><table><thead><tr><th>Date</th><th>Bus</th><th>From</th><th>To</th><th>Departed</th><th>Arrived</th><th>Travel time</th><th></th></tr></thead><tbody id="rows"></tbody></table></div></section>
+<section><h2 id="bh">Bus report</h2><div class="scroll"><table><thead><tr><th>Bus</th><th>Trips</th><th>Total time</th><th>Average</th></tr></thead><tbody id="sumrows"></tbody></table></div></section>
+<section id="backup"><h2>Backup and restore</h2><p>A backup file keeps all trips, places and bus numbers. Restore replaces what is on this device.</p><div class="chips" style="margin-block:12px"><button type="button" id="bk" class="main">Download backup</button></div><label>Restore from backup file<input type="file" id="rs" accept=".json,application/json"></label><div id="bmsg" role="status"></div></section>
+<details><summary>Places and routes</summary><form id="pf" class="row" style="margin-top:12px"><input id="newPlace" placeholder="New place name" aria-label="New place name" style="flex:1;width:auto"><button class="main">Add place</button></form><div id="chips" class="chips"></div></details>
+<details><summary>Bus registration numbers (35)</summary><div class="buses" id="names"></div></details>
+<section><p class="keys"><kbd>Alt</kbd>+<kbd>1</kbd> to <kbd>9</kbd>, <kbd>0</kbd> open a screen · <kbd>Enter</kbd> next field, saves on Arrival · <kbd>Tab</kbd> move · <kbd>Alt</kbd>+<kbd>B</kbd> bus · <kbd>Alt</kbd>+<kbd>D</kbd> departing now · <kbd>Alt</kbd>+<kbd>A</kbd> arrived now · <kbd>Alt</kbd>+<kbd>S</kbd> save · <kbd>Alt</kbd>+<kbd>X</kbd> Excel · arrows move in calendar</p>
+<p>Trips are saved only in this browser on this device. Download Excel regularly to keep a backup.</p>
+</section>
+</main></div>
+<script>
+const $=id=>document.getElementById(id), pad=n=>String(n).padStart(2,'0');
+const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}};
+const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}};
+let trips=load('st_trips',[]), buses=load('st_regs','15-2880 15-2491 14-6634 14-6818 14-6301 14-6206 14-5911 14-5912 15-2191 15-1194 14-9808 14-9809 12-3704 12-3420 15-2911 15-2391 15-0501 15-0500 14-9963 12-2919 11-2062 11-2968 14-5295 11-3333 11-3334 14-4313 14-4314 14-4037 11-4038 11-4095 11-4096 14-5177 14-5716 14-5717 11-3337'.split(' '));
+const mins=s=>{const m=/^(\d{1,2}):(\d{2})$/.exec(s);return m&&+m[1]<24&&+m[2]<60?m[1]*60+ +m[2]:null};
+function duration(d,a,day){const x=mins(d),y=mins(a);if(x===null||y===null)return null;const n=day==='auto'?(y<x?1:0):+day;const t=n*1440+y-x;return t>0?{t,n}:null}
+const fmt=t=>Math.floor(t/60)+'h '+pad(t%60)+'m';
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
+const now=()=>{const d=new Date();return pad(d.getHours())+':'+pad(d.getMinutes())};
+function el(tag,text){const e=document.createElement(tag);if(text!==undefined)e.textContent=text;return e}
+function options(){const f=$('filter').value;
+ $('regs').replaceChildren(...buses.map(n=>new Option(n)));
+ $('filter').replaceChildren(new Option('All buses',''),...buses.map((n,i)=>new Option(n,i)));
+ $('filter').value=f}
+function findBus(){const q=$('bus').value.trim().toLowerCase();if(!q)return -1;let i=buses.findIndex(n=>n.toLowerCase()===q);if(i>=0)return i;const m=buses.map((n,i)=>n.toLowerCase().includes(q)?i:-1).filter(i=>i>=0);return m.length===1?m[0]:-1}
+function preview(){const r=duration($('dep').value,$('arr').value,$('day').value);
+ $('dur').textContent=r?pad(Math.floor(r.t/60))+':'+pad(r.t%60):'--:--';
+ $('sum').textContent=r?fmt(r.t)+(r.n?' · arrives +'+r.n+' day':'')+' · '+$('from').value+' → '+$('to').value:'Enter departure and arrival time'}
+let places=load('st_places',[...new Set(['Pabna','Sirajganj Food Village Hotel','Shahzadpur','Dhaka',...trips.flatMap(t=>[t.from,t.to])])]);
+const MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'];
+const iso=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()), parse=s=>new Date(s+'T12:00');
+const nice=s=>{const d=parse(s);return d.getDate()+' '+MONTHS[d.getMonth()]+' '+d.getFullYear()};
+let formDate=today(), sel=today(), mode='day';
+function calendar(box,value,pick,marks){const d=parse(value),y=d.getFullYear(),m=d.getMonth();
+ const go=(v,focus)=>{pick(v,false);if(focus)box.querySelector('[data-d="'+v+'"]')?.focus()};
+ const head=el('div');head.className='calhead';
+ const nav=(label,step,name)=>{const b=el('button',label);b.type='button';b.setAttribute('aria-label',name);b.onclick=()=>{pick(iso(new Date(y,m+step,1,12)),false);box.querySelector('[aria-label="'+name+'"]')?.focus()};return b};
+ head.append(nav('‹',-1,'Previous month'),el('strong',MONTHS[m]+' '+y),nav('›',1,'Next month'));
+ const g=el('div');g.className='calgrid';
+ g.append(...['Sat','Sun','Mon','Tue','Wed','Thu','Fri'].map(x=>el('span',x)));
+ for(let i=(new Date(y,m,1).getDay()+1)%7;i>0;i--)g.append(el('i'));
+ for(let n=1;n<=new Date(y,m+1,0).getDate();n++){const v=iso(new Date(y,m,n,12)),b=el('button',n),c=marks?trips.filter(t=>t.date===v).length:0;
+  b.type='button';b.dataset.d=v;b.tabIndex=v===value?0:-1;b.className=(v===value?'on ':'')+(v===today()?'now':'');b.setAttribute('aria-label',nice(v)+(c?', '+c+' trips':''));
+  if(c)b.append(el('small',c),el('em',pad(Math.floor(total(trips.filter(t=>t.date===v))/60))+':'+pad(total(trips.filter(t=>t.date===v))%60)));if(c)b.classList.add('has');
+  b.onclick=()=>pick(v,true);
+  b.onkeydown=e=>{const s={ArrowLeft:-1,ArrowRight:1,ArrowUp:-7,ArrowDown:7}[e.key];if(!s||e.altKey)return;e.preventDefault();const x=parse(v);x.setDate(x.getDate()+s);go(iso(x),true)};
+  g.append(b)}
+ box.replaceChildren(head,g)}
+function setFormDate(v){formDate=v;$('date').textContent='📅 '+nice(v)}
+function popCal(v){calendar($('pop'),v,(x,done)=>{setFormDate(x);if(done){$('pop').hidden=true;$('from').focus()}else popCal(x)})}
+const shown=()=>trips.filter(t=>(mode==='day'?t.date===sel:t.date.slice(0,7)===sel.slice(0,7))&&($('filter').value===''||t.bus==$('filter').value)).sort((a,b)=>(a.date+a.dep).localeCompare(b.date+b.dep));
+const hm=v=>v.padStart(5,'0');
+const cells=t=>[t.date,buses[t.bus],t.from,t.to,hm(t.dep),hm(t.arr)+(t.n?' (+'+t.n+'d)':''),fmt(t.t)];
+const total=l=>l.reduce((a,x)=>a+x.t,0);
+const summary=l=>[...new Set(l.map(t=>t.bus))].map(b=>{const x=l.filter(t=>t.bus===b);return[buses[b],x.length,fmt(total(x)),fmt(Math.round(total(x)/x.length))]});
+const row=a=>{const tr=el('tr');tr.append(...a.map(c=>el('td',c)));return tr};
+const empty=n=>{const tr=el('tr'),td=el('td','No trips for this selection.');td.colSpan=n;tr.append(td);return tr};
+const period=()=>mode==='day'?nice(sel):MONTHS[parse(sel).getMonth()]+' '+parse(sel).getFullYear();
+function fillPlaces(){for(const id of['from','to']){const v=$(id).value;$(id).replaceChildren(...places.map(p=>new Option(p)));$(id).value=places.includes(v)?v:places[id==='to'&&places.length>1?1:0]}
+ $('chips').replaceChildren(...places.map(p=>{const b=el('button',p+'  ✕');b.type='button';b.setAttribute('aria-label','Remove '+p);b.onclick=()=>{if(places.length<3)return;places=places.filter(x=>x!==p);save('st_places',places);fillPlaces();preview()};return b}))}
+function draw(){const list=shown();
+ calendar($('cal'),sel,(v,done)=>{sel=v;if(done)mode='day';draw();if(done)$('cal').querySelector('[data-d="'+v+'"]')?.focus()},true);
+ $('title').textContent=period();$('th').textContent='Trips · '+period();$('bh').textContent='Bus report · '+period();
+ $('mDay').className=mode==='day'?'main':'';$('mMonth').className=mode==='month'?'main':'';
+ $('tiles').replaceChildren(...[['Trips',list.length],['Buses',new Set(list.map(t=>t.bus)).size],['Average',list.length?fmt(Math.round(total(list)/list.length)):'-'],['Total time',list.length?fmt(total(list)):'-']].map(([k,v])=>{const d=el('div');d.append(el('span',k),el('b',v));return d}));
+ $('rows').replaceChildren(...list.map(t=>{const tr=row(cells(t));if(t.note)tr.title=t.note;if(t.note)tr.children[6].textContent+=' · '+t.note;
+  const b=el('button','Delete');b.onclick=()=>{if(b.dataset.sure){trips=trips.filter(x=>x!==t);save('st_trips',trips);draw()}else{b.dataset.sure=1;b.textContent='Confirm delete'}};
+  const ed=el('button','Edit');ed.type='button';ed.onclick=()=>editTrip(t);const td=el('td');td.append(ed,' ',b);tr.append(td);return tr}));
+ if(!list.length)$('rows').append(empty(8));
+ $('cards').replaceChildren(...(list.length?list.map(t=>{const d=el('div');d.className='card';d.append(el('strong',buses[t.bus]),el('b',fmt(t.t)),el('span',t.from+' → '+t.to),el('span',t.date+' · '+t.dep+' → '+t.arr),...(t.note?[el('span',t.note)]:[]));return d}):[el('p','No trips for this selection.')]));
+ $('shTitle').textContent='Trip sheet · '+period();$('shRows').replaceChildren(...(list.length?list.map(t=>row([...cells(t),t.note||''])):[empty(8)]));$('shDl').disabled=!list.length;$('shNote').textContent='';
+ const sm=summary(list);$('sumrows').replaceChildren(...sm.map(row));if(!sm.length)$('sumrows').append(empty(4))}
+function crc(b){let c=~0;for(const x of b){c^=x;for(let k=0;k<8;k++)c=c>>>1^(0xEDB88320&-(c&1))}return~c>>>0}
+function zip(files){const enc=new TextEncoder(),out=[],dir=[];let off=0;
+ const rec=(n,vals)=>{const b=new Uint8Array(n),v=new DataView(b.buffer);let p=0;for(const[x,s]of vals){s===2?v.setUint16(p,x,true):v.setUint32(p,x,true);p+=s}return b};
+ for(const[name,text]of files){const nm=enc.encode(name),d=enc.encode(text),c=crc(d),common=[[20,2],[0,2],[0,2],[0,2],[33,2],[c,4],[d.length,4],[d.length,4],[nm.length,2],[0,2]];
+  out.push(rec(30,[[0x04034b50,4],...common]),nm,d);dir.push(rec(46,[[0x02014b50,4],[20,2],...common,[0,2],[0,2],[0,2],[0,4],[off,4]]),nm);off+=30+nm.length+d.length}
+ const size=dir.reduce((a,x)=>a+x.length,0);
+ return new Blob([...out,...dir,rec(22,[[0x06054b50,4],[0,2],[0,2],[files.length,2],[files.length,2],[size,4],[off,4],[0,2]])],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'})}
+function monthSheet(o){const ym=sel.slice(0,7),y=+ym.slice(0,4),m=+ym.slice(5);
+ const dates=o?o.dates:Array.from({length:new Date(y,m,0).getDate()},(_,i)=>ym+'-'+pad(i+1)),ids=o?o.ids:buses.map((n,i)=>i),days=dates.length;
+ const col=i=>(i>25?col(Math.floor(i/26)-1):'')+String.fromCharCode(65+i%26), last=col(days+3);
+ const text=(v,s)=>[v,s,'t'], num=(v,s)=>[v,s,'n'];
+ const rows=[[text('Shahzadpur Travels',5)],[text('Bus Timer - '+(o?o.title:MONTHS[m-1]+' '+y),5)],
+  [text('Registration',3),...dates.map(d=>text(d.slice(8)+'/'+d.slice(5,7),3)),text('Trips',3),text('Total',3),text('Average',3)],
+  ...ids.map(b=>{const n=buses[b],l=trips.filter(t=>t.bus===b&&t.date>=dates[0]&&t.date<=dates[days-1]);
+   return[text(n,2),...dates.map(day=>{const d=l.filter(t=>t.date===day);return d.length?text(fmt(total(d)),4):text('',2)}),
+    num(l.length,2),text(fmt(total(l)),4),l.length?text(fmt(Math.round(total(l)/l.length)),4):text('',2)]})];
+ const body=rows.map((row,i)=>`<row r="${i+1}">${row.map(([v,st,k],j)=>k==='n'?`<c r="${col(j)}${i+1}" s="${st}"><v>${v}</v></c>`:`<c r="${col(j)}${i+1}" s="${st}" t="inlineStr"><is><t>${v.replace(/&/g,'&amp;').replace(/</g,'&lt;')}</t></is></c>`).join('')}</row>`).join('');
+ return `<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetPr><pageSetUpPr fitToPage="1"/></sheetPr><sheetViews><sheetView workbookViewId="0"><pane xSplit="1" ySplit="3" topLeftCell="B4" activePane="bottomRight" state="frozen"/></sheetView></sheetViews><cols><col min="1" max="1" width="14" customWidth="1"/><col min="2" max="${days+1}" width="8.5" customWidth="1"/><col min="${days+2}" max="${days+4}" width="9" customWidth="1"/></cols><sheetData>${body}</sheetData><mergeCells count="2"><mergeCell ref="A1:${last}1"/><mergeCell ref="A2:${last}2"/></mergeCells><pageMargins left="0.2" right="0.2" top="0.4" bottom="0.4" header="0" footer="0"/><pageSetup paperSize="9" orientation="landscape" fitToWidth="1" fitToHeight="1"/></worksheet>`}
+function xlsx(sheets){const x=v=>String(v).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+ const ns='http://schemas.openxmlformats.org/',main=ns+'spreadsheetml/2006/main',rel=ns+'officeDocument/2006/relationships',ct='application/vnd.openxmlformats-officedocument.spreadsheetml.';
+ const sheet=rows=>`<worksheet xmlns="${main}"><cols><col min="1" max="2" width="14" customWidth="1"/><col min="3" max="4" width="30" customWidth="1"/><col min="5" max="7" width="14" customWidth="1"/></cols><sheetData>${rows.map((r,i)=>`<row>${r.map(v=>typeof v==='number'?`<c><v>${v}</v></c>`:`<c t="inlineStr"${i?'':' s="1"'}><is><t>${x(v)}</t></is></c>`).join('')}</row>`).join('')}</sheetData></worksheet>`;
+ return zip([['[Content_Types].xml',`<Types xmlns="${ns}package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="${ct}sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="${ct}styles+xml"/>${sheets.map((s,i)=>`<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentType="${ct}worksheet+xml"/>`).join('')}</Types>`],
+ ['_rels/.rels',`<Relationships xmlns="${ns}package/2006/relationships"><Relationship Id="rId1" Type="${rel}/officeDocument" Target="xl/workbook.xml"/></Relationships>`],
+ ['xl/workbook.xml',`<workbook xmlns="${main}" xmlns:r="${rel}"><sheets>${sheets.map((s,i)=>`<sheet name="${s[0]}" sheetId="${i+1}" r:id="rId${i+1}"/>`).join('')}</sheets></workbook>`],
+ ['xl/_rels/workbook.xml.rels',`<Relationships xmlns="${ns}package/2006/relationships">${sheets.map((s,i)=>`<Relationship Id="rId${i+1}" Type="${rel}/worksheet" Target="worksheets/sheet${i+1}.xml"/>`).join('')}<Relationship Id="rId9" Type="${rel}/styles" Target="styles.xml"/></Relationships>`],
+ ['xl/styles.xml',`<styleSheet xmlns="${main}"><fonts count="3"><font/><font><b/></font><font><b/><sz val="16"/></font></fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="2"><border/><border><left style="thin"/><right style="thin"/><top style="thin"/><bottom style="thin"/></border></borders><cellStyleXfs count="1"><xf/></cellStyleXfs><cellXfs count="6"><xf/><xf fontId="1" applyFont="1"/><xf borderId="1" applyBorder="1"/><xf fontId="1" borderId="1" applyFont="1" applyBorder="1"/><xf borderId="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center"/></xf><xf fontId="2" applyFont="1" applyAlignment="1"><alignment horizontal="center"/></xf></cellXfs></styleSheet>`],
+ ...sheets.map((s,i)=>[`xl/worksheets/sheet${i+1}.xml`,typeof s[1]==='string'?s[1]:sheet(s[1])])])}
+let kind='full';
+const dl=window.claude?.use?window.claude.use('downloads'):null;
+async function download(){const list=shown();if(!list.length){$('xnote').textContent='No trips to download for '+period()+'.';return}
+ const filename='trips-'+(mode==='day'?sel:sel.slice(0,7))+'.xlsx';
+ const all=[['Monthly sheet',monthSheet()],['Trips',[['Date','Bus','From','To','Departed','Arrived','Travel time','Note'],...list.map(t=>[...cells(t),t.note||''])]],['Bus report',[['Bus','Trips','Total time','Average'],...summary(list)]]];const data=xlsx(kind==='list'?[all[1]]:all);
+ try{if(window.claude?.use){const d=await dl;if(!d){$('xnote').textContent='Download is not available in this view.';return}await d.save({filename,data})}
+  else{const a=el('a');a.href=URL.createObjectURL(data);a.download=filename;a.click()}
+  $('xnote').textContent=filename+' is ready.'}catch(e){$('xnote').textContent='The file was not saved. Press Download Excel to try again.'}}
+['dep','arr'].forEach(id=>$(id).addEventListener('input',e=>{if(e.inputType&&e.inputType.startsWith('delete'))return;const v=e.target.value.replace(/\D/g,'').slice(0,4);e.target.value=v.length>2?v.slice(0,-2)+':'+v.slice(-2):v;
+ if(v.length===4)e.target.value=v.slice(0,2)+':'+v.slice(2)}));
+$('f').addEventListener('input',preview);
+$('nowD').onclick=()=>{setFormDate(today());$('dep').value=now();preview()};
+$('nowA').onclick=()=>{$('arr').value=now();preview()};
+$('f').onsubmit=e=>{e.preventDefault();const r=duration($('dep').value,$('arr').value,$('day').value),from=$('from').value.trim(),to=$('to').value.trim();
+ const bus=findBus();if(bus<0){$('msg').textContent='Enter a bus registration number from the list.';$('bus').focus();return}
+ if(from===to){$('msg').textContent='From and To must be different.';return}
+ if(!r){$('msg').textContent='Check the times. Use 00:00 to 23:59, with arrival after departure.';return}
+ trips.unshift({bus,date:formDate,from,to,dep:$('dep').value,arr:$('arr').value,n:r.n,t:r.t,note:$('note').value.trim()});
+ sel=formDate;
+ $('msg').textContent=save('st_trips',trips)?'':'This browser blocked saving. The trip will be lost when you close the page.';
+ $('bus').value=$('dep').value=$('arr').value='';$('bus').focus();$('day').value='auto';draw();preview()};
+$('filter').onchange=draw;
+$('xl').onclick=()=>openExcel();
+$('mDay').onclick=()=>{mode='day';draw()};$('mMonth').onclick=()=>{mode='month';draw()};
+$('date').onclick=()=>{$('pop').hidden=!$('pop').hidden;if(!$('pop').hidden){popCal(formDate);$('pop').querySelector('.on').focus()}};
+$('pop').addEventListener('click',e=>e.stopPropagation());
+document.addEventListener('click',e=>{if(e.target!==$('date'))$('pop').hidden=true});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('pop').hidden){$('pop').hidden=true;$('date').focus()}});
+$('swap').onclick=()=>{const a=$('from').value;$('from').value=$('to').value;$('to').value=a;preview()};
+$('pf').onsubmit=e=>{e.preventDefault();const v=$('newPlace').value.trim();if(v&&!places.some(p=>p.toLowerCase()===v.toLowerCase())){places.push(v);save('st_places',places);fillPlaces()}$('newPlace').value=''};
+$('names').replaceChildren(...buses.map((n,i)=>{const x=el('input');x.id='n'+i;x.value=n;x.setAttribute('aria-label','Name of bus '+(i+1));x.onchange=()=>{buses[i]=x.value.trim()||x.defaultValue;x.value=buses[i];save('st_regs',buses);options();draw()};return x}));
+$('bus').addEventListener('change',()=>{const i=findBus();if(i>=0)$('bus').value=buses[i]});
+const order=['bus','from','to','dep','arr','day'];
+$('f').addEventListener('keydown',e=>{const i=order.indexOf(e.target.id);if(e.key!=='Enter'||i<0)return;e.preventDefault();
+ if(e.target.id==='bus'){const b=findBus();if(b>=0)$('bus').value=buses[b]}
+ if(e.ctrlKey||e.metaKey||i>=order.indexOf('arr'))$('f').requestSubmit();else $(order[i+1]).focus()});
+document.addEventListener('keydown',e=>{if(!e.altKey)return;const act={KeyB:()=>$('bus').focus(),KeyD:()=>$('nowD').click(),KeyA:()=>$('nowA').click(),KeyS:()=>$('f').requestSubmit(),KeyX:()=>openExcel()}[e.code];if(act){e.preventDefault();act()}});
+const main=document.querySelector('main');
+const q=x=>main.querySelector(x);
+const dashBox=$('dash'),topBox=q('.top'),reportBox=$('cal').closest('.report'),tripsBox=$('th').parentElement,busBox=$('bh').parentElement,placeBox=$('pf').parentElement,regBox=$('names').parentElement,backupBox=$('backup'),keysBox=q('.keys').parentElement;
+const views=[['dash','🏠 Dashboard',[dashBox]],['new','➕ New trip',[topBox]],['report','📅 Calendar & report',[reportBox]],['find','🔍 Search buses',[$('find')]],['trips','🚌 Trip list',[tripsBox]],['buses','📊 Bus report',[busBox]],['places','📍 Places & routes',[placeBox]],['regs','🔢 Bus numbers',[regBox]],['backup','💾 Backup',[backupBox]],['help','⌨️ Keyboard help',[keysBox]],['excel','',[$('xlpage')]]];
+function dashboard(){const t0=today(),day=trips.filter(t=>t.date===t0),mon=trips.filter(t=>t.date.slice(0,7)===t0.slice(0,7));
+ const avg=l=>l.length?fmt(Math.round(total(l)/l.length)):'-';
+ $('dtiles').replaceChildren(...[['Trips today',day.length],['Buses used today',new Set(day.map(t=>t.bus)).size+' / '+buses.length],['Average today',avg(day)],['Trips this month',mon.length],['Fastest today',day.length?fmt(Math.min(...day.map(t=>t.t))):'-'],['Slowest today',day.length?fmt(Math.max(...day.map(t=>t.t))):'-'],['Month average',avg(mon)],['Month total time',mon.length?fmt(total(mon)):'-']].map(([k,v])=>{const d=el('div');d.append(el('span',k),el('b',v));return d}));
+ const week=Array.from({length:7},(_,i)=>{const d=parse(t0);d.setDate(d.getDate()-6+i);const v=iso(d);return[v,trips.filter(t=>t.date===v).length]}),max=Math.max(1,...week.map(w=>w[1]));
+ $('bars').replaceChildren(...week.map(([v,n])=>{const c=el('div'),bar=el('i');bar.style.height=(n/max*100)+'px';c.append(el('b',n),bar,el('span',v.slice(8)+'/'+v.slice(5,7)));return c}));
+ $('recent').replaceChildren(...(trips.length?trips.slice(0,5).map(t=>el('li',buses[t.bus]+' · '+t.from+' → '+t.to+' · '+fmt(t.t))):[el('li','No trips yet. Open New trip to add one.')]));
+ const lines=(id,a)=>$(id).replaceChildren(...(a.length?a:['No trips this month yet.']).map(x=>el('li',x)));
+ lines('topbus',[...new Set(mon.map(t=>t.bus))].map(b=>[b,mon.filter(t=>t.bus===b).length]).sort((a,b)=>b[1]-a[1]).slice(0,5).map(([b,n])=>buses[b]+' · '+n+' trips'));
+ lines('routes',[...new Set(mon.map(t=>t.from+' → '+t.to))].map(k=>{const l=mon.filter(t=>t.from+' → '+t.to===k);return k+' · '+avg(l)+' ('+l.length+')'}));
+ const used=new Set(day.map(t=>t.bus));
+ $('idle').replaceChildren(...buses.map((n,i)=>[n,i]).filter(x=>!used.has(x[1])).map(([n,i])=>{const b=el('button',n);b.type='button';b.onclick=()=>{show('new');$('bus').value=n;$('date').focus()};return b}))}
+let lastDay=today();
+function tick(){const d=new Date();const half=d.getHours()<12?' AM':' PM';$('clock3').replaceChildren(now()+':'+pad(d.getSeconds()),el('small',half));$('date3').textContent=d.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'});$('clock2').replaceChildren('🕒 '+now()+':'+pad(d.getSeconds()),el('small',half));$('clock').replaceChildren(now()+':'+pad(d.getSeconds()),el('small',half));$('cdate').textContent=d.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'});if(today()!==lastDay){lastDay=today();dashboard()}}
+$('bk').onclick=async()=>{const filename='trip-backup-'+today()+'.json',data=new Blob([JSON.stringify({trips,places,buses})],{type:'application/json'});
+ try{if(window.claude?.use){const d=await dl;if(!d){$('bmsg').textContent='Download is not available in this view.';return}await d.save({filename,data})}else{const a=el('a');a.href=URL.createObjectURL(data);a.download=filename;a.click()}$('bmsg').textContent=filename+' is ready.'}catch(e){$('bmsg').textContent='The backup was not saved. Try again.'}};
+$('rs').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const j=JSON.parse(await f.text());
+ const ok=Array.isArray(j.buses)&&j.buses.length===35&&Array.isArray(j.places)&&j.places.length>1&&Array.isArray(j.trips)&&j.trips.every(t=>buses[t.bus]!==undefined&&/^\d{4}-\d\d-\d\d$/.test(t.date)&&typeof t.t==='number');
+ if(!ok)throw 0;const saved=save('st_trips',j.trips)&&save('st_places',j.places)&&save('st_regs',j.buses);if(!saved)throw 0;
+ trips=j.trips;places=j.places;buses.splice(0,35,...j.buses);[...$('names').children].forEach((x,i)=>x.value=buses[i]);options();fillPlaces();draw();$('bmsg').textContent='Restored '+trips.length+' trips.'}catch(x){$('bmsg').textContent='This file could not be restored. Choose a backup made by this app.'}e.target.value=''};
+placeBox.open=regBox.open=true;
+function show(id){if(matchMedia('(max-width:820px)').matches)setTimeout(()=>{scrollTo(0,0);$('side').querySelector('[aria-current=page]')?.scrollIntoView({block:'nearest',inline:'center'})});for(const[k,,els]of views)els.forEach(e=>e.hidden=k!==id);for(const b of $('side').querySelectorAll('[data-v]'))b.setAttribute('aria-current',b.dataset.v===id?'page':'false');$('pop').hidden=true;if(id==='dash')dashboard()}
+const sideBtn=(label,key,fn)=>{const b=el('button');b.type='button';b.append(el('span',label),el('kbd',key));b.onclick=fn;$('side').append(b);return b};
+views.slice(0,-1).forEach(([id,label],i)=>sideBtn(label,'Alt '+((i+1)%10),()=>show(id)).dataset.v=id);
+sideBtn('⬇️ Excel download','Alt X',()=>openExcel()).dataset.v='excel';
+sideBtn('🌓 Light / dark','',()=>{const h=document.documentElement,d=h.dataset.theme?h.dataset.theme==='dark':matchMedia('(prefers-color-scheme:dark)').matches;h.dataset.theme=d?'light':'dark'});
+document.addEventListener('keydown',e=>{if(!e.altKey)return;const m=/^(?:Digit|Numpad)([0-9])$/.exec(e.code);
+ if(m){e.preventDefault();show(views[(+m[1]||10)-1][0]);if(m[1]==='2')$('bus').focus();return}
+ if(['KeyB','KeyD','KeyA','KeyS'].includes(e.code))show('new');},true);
+function timePicker(id,box){const input=$(id),v=mins(input.value),d=new Date();let h=v===null?d.getHours():Math.floor(v/60),m=v===null?d.getMinutes():v%60,step='h';
+ const set=()=>{input.value=pad(h)+':'+pad(m);preview()};
+ const render=focus=>{const btn=(label,key,fn,cls)=>{const b=el('button',label);b.type='button';b.dataset.k=key;b.className=cls||'';b.onclick=fn;return b};
+  const head=el('div');head.className='thead';head.append(btn(pad(h),'showH',()=>{step='h';render('showH')},step==='h'?'main':''),el('span',':'),btn(pad(m),'showM',()=>{step='m';render('showM')},step==='m'?'main':''));
+  const dial=el('div');dial.className='dial';
+  const put=(n,i,rad,cur,key,fn)=>{const b=btn(pad(n),key,fn,n===cur?'main':''),a=i*Math.PI/6;b.style.left=50+rad*Math.sin(a)+'%';b.style.top=50-rad*Math.cos(a)+'%';dial.append(b)};
+  const hand=el('i'),turn=step==='h'?(h%12)*30:m*6;hand.style.transform='rotate('+turn+'deg)';hand.style.height=(step==='h'&&h>=12?27:41)+'%';dial.append(hand);
+  for(let i=0;i<12;i++)if(step==='h'){for(const[n,rad]of[[i,41],[i+12,27]])put(n,i,rad,h,'Hour'+n,()=>{h=n;step='m';set();render('showM')})}else put(i*5,i,41,m,'Minute'+i*5,()=>{m=i*5;set();render('Minute'+i*5)});
+  const row=el('div');row.className='chips';const add=x=>{const t=(h*60+m+x+1440)%1440;h=Math.floor(t/60);m=t%60;set()};
+  row.append(btn('−1','m1',()=>{add(-1);render('m1')}),btn('+1','p1',()=>{add(1);render('p1')}),btn('Now','now',()=>{const x=new Date();h=x.getHours();m=x.getMinutes();set();render('now')}),btn('Done','done',()=>{set();box.hidden=true;input.focus()},'main'));
+  box.replaceChildren(head,el('small',step==='h'?'Pick the hour (outer 00–11, inner 12–23)':'Pick the minute'),dial,row);
+  if(focus)box.querySelector('[data-k="'+focus+'"]')?.focus()};
+ render()}
+const closeTime=()=>document.querySelectorAll('.tp').forEach(x=>x.hidden=true);
+document.querySelectorAll('[data-pick]').forEach(b=>{const box=b.closest('.field').querySelector('.tp');b.onclick=()=>{const open=box.hidden;closeTime();$('pop').hidden=true;if(open){box.hidden=false;timePicker(b.dataset.pick,box)}}});
+document.addEventListener('click',e=>{if(e.target.isConnected&&!e.target.closest('.tp,[data-pick]'))closeTime()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeTime()});
+let lastSaved=null;
+function todayList(){const l=trips.filter(t=>t.date===formDate);$('todayList').replaceChildren(...(l.length?l.slice(0,6).map(t=>el('li',buses[t.bus]+' · '+t.dep+' → '+t.arr+' · '+fmt(t.t))):[el('li','No trips saved for this date yet.')]));$('undo').hidden=!lastSaved||!trips.includes(lastSaved)}
+const submit=$('f').onsubmit;$('f').onsubmit=e=>{const n=trips.length;submit(e);if(trips.length>n){lastSaved=trips[0];closeTime();todayList()}};
+$('undo').onclick=()=>{trips=trips.filter(t=>t!==lastSaved);lastSaved=null;save('st_trips',trips);draw();todayList();$('msg').textContent=''};
+$('again').onclick=()=>{const t=trips[0];if(!t){$('msg').textContent='No saved trip yet.';return}if(places.includes(t.from))$('from').value=t.from;if(places.includes(t.to))$('to').value=t.to;$('msg').textContent='';preview()};
+$('clear').onclick=()=>{$('bus').value=$('dep').value=$('arr').value=$('msg').textContent='';$('day').value='auto';setFormDate(today());closeTime();preview();$('bus').focus()};
+$('quick').append(...[['➕ Add trip',()=>{show('new');$('bus').focus()}],['📅 Open calendar',()=>show('report')],['⬇️ Excel page',()=>{sel=today();mode='month';openExcel()}],['💾 Backup',()=>show('backup')]].map(([l,f])=>{const b=el('button',l);b.type='button';b.className='main';b.onclick=f;return b}));
+$('side').addEventListener('click',todayList);
+let editing=null;
+function editTrip(t){editing=t;show('new');$('bus').value=buses[t.bus];setFormDate(t.date);for(const k of['from','to']){if(!places.includes(t[k])){places.push(t[k]);fillPlaces()}$(k).value=t[k]}
+ $('dep').value=t.dep;$('arr').value=t.arr;$('note').value=t.note||'';$('day').value=String(t.n);$('msg').textContent='Editing a saved trip. Press Save trip to replace it, or Clear form to cancel.';preview()}
+const save2=$('f').onsubmit;$('f').onsubmit=e=>{const bus=findBus(),dup=trips.find(t=>t!==editing&&t.bus===bus&&t.date===formDate&&t.dep===$('dep').value),n=trips.length,old=editing;
+ if(dup){e.preventDefault();$('msg').textContent='This bus already has a trip with this departure time on this date.';return}
+ save2(e);if(trips.length>n){if(old){trips=trips.filter(t=>t!==old);save('st_trips',trips);editing=null;draw();todayList()}$('note').value='';recentBus()}};
+$('clear').addEventListener('click',()=>{editing=null;$('note').value=''});
+function recentBus(){return;$('recentBus').replaceChildren(...[...new Set(trips.map(t=>t.bus))].slice(0,5).map(i=>{const b=el('button',buses[i]);b.type='button';b.onclick=()=>{$('bus').value=buses[i];$('dep').focus()};return b}))}
+function searchRows(){const q=$('search').value.trim().toLowerCase();for(const tr of $('rows').children)tr.hidden=!tr.textContent.toLowerCase().includes(q)}
+$('search').oninput=searchRows;
+const draw0=draw;draw=()=>{draw0();searchRows()};
+function excelPage(){$('kFull').className=kind==='full'?'main':'';$('kList').className=kind==='list'?'main':'';$('xrows').replaceChildren(...(shown().length?shown().map(t=>row(cells(t))):[empty(7)]));$('xperiod').textContent=period();$('xd').className=mode==='day'?'main':'';$('xm').className=mode==='month'?'main':'';const l=shown();
+ $('xtiles').replaceChildren(...[['Trips',l.length],['Buses',new Set(l.map(t=>t.bus)).size]].map(([k,v])=>{const d=el('div');d.append(el('span',k),el('b',v));return d}));$('xgo').disabled=!l.length;$('xnote').textContent=l.length?'':'No trips to download for this selection.'}
+function openExcel(){$('filter').value='';draw();show('excel');excelPage()}
+const move=k=>{const d=parse(sel);if(mode==='day')d.setDate(d.getDate()+k);else d.setMonth(d.getMonth()+k,1);sel=iso(d);draw();excelPage()};
+$('xprev').onclick=()=>move(-1);$('xnext').onclick=()=>move(1);
+$('xd').onclick=()=>{mode='day';draw();excelPage()};$('xm').onclick=()=>{mode='month';draw();excelPage()};
+$('xgo').onclick=download;
+const dash0=dashboard;dashboard=()=>{dash0();const y=parse(today());y.setDate(y.getDate()-1);const l=trips.filter(t=>t.date===iso(y)),all=trips.filter(t=>t.date.slice(0,7)===today().slice(0,7));
+ const top=[...all].sort((a,b)=>b.t-a.t)[0];
+ for(const[k,v]of[['Trips yesterday',l.length],['Longest trip this month',top?buses[top.bus]+' · '+fmt(top.t):'-']]){const d=el('div');d.append(el('span',k),el('b',v));$('dtiles').append(d)}};
+trips.forEach(t=>{t.dep=hm(t.dep);t.arr=hm(t.arr)});
+for(const id of['dep','arr'])$(id).addEventListener('change',()=>{if(mins($(id).value)!==null)$(id).value=hm($(id).value)});
+$('statBtn').onclick=()=>{const open=$('dtiles').hidden;$('dtiles').hidden=!open;$('statBtn').setAttribute('aria-expanded',open);$('statBtn').textContent=open?'📈 Hide summary':'📈 Show today and month summary'};
+$('kFull').onclick=()=>{kind='full';excelPage()};$('kList').onclick=()=>{kind='list';excelPage()};
+const preview0=preview;preview=()=>{preview0();const x=duration($('dep').value,$('arr').value,$('day').value);$('warn').textContent=x&&x.t>720?'⚠ This trip is over 12 hours. Please check the departure and arrival time.':''};
+$('f').addEventListener('input',()=>preview());
+function busPicker(){const g=el('div');g.className='bgrid';
+ buses.forEach(n=>{const b=el('button',n);b.type='button';b.setAttribute('aria-label',n);if($('bus').value===n)b.className='main';
+  b.onclick=()=>{$('bus').value=n;$('busPop').hidden=true;$('date').focus()};g.append(b)});
+ $('busPop').replaceChildren(g)}
+$('busBtn').onclick=()=>{const open=$('busPop').hidden;if(open)busPicker();$('busPop').hidden=!open;$('pop').hidden=true;closeTime()};
+document.addEventListener('click',e=>{if(!e.target.closest('#busPop,#busBtn'))$('busPop').hidden=true});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')$('busPop').hidden=true});
+$('side').addEventListener('click',()=>$('busPop').hidden=true);
+const picked=new Set();let found=[],range=['',''];
+function busChoices(){$('sBuses').replaceChildren(...buses.map((n,i)=>{const b=el('button',n);b.type='button';b.setAttribute('aria-pressed',picked.has(i));if(picked.has(i))b.className='main';
+ b.onclick=()=>{picked.has(i)?picked.delete(i):picked.add(i);b.className=picked.has(i)?'main':'';b.setAttribute('aria-pressed',picked.has(i));stale()};return b}))}
+function stale(){$('sResult').hidden=true;$('sMsg').textContent=picked.size?picked.size+' bus selected.':''}
+function setRange(a){$('sFrom').value=a;$('sTo').value=today();stale()}
+const back=n=>{const d=parse(today());d.setDate(d.getDate()-n);return iso(d)};
+$('s7').onclick=()=>setRange(back(6));$('s30').onclick=()=>setRange(back(29));$('sMon').onclick=()=>setRange(today().slice(0,8)+'01');
+$('sNone').onclick=()=>{picked.clear();busChoices();stale()};$('sFrom').onchange=$('sTo').onchange=stale;
+const span=(a,z)=>{const out=[],d=parse(a);while(iso(d)<=z&&out.length<366){out.push(iso(d));d.setDate(d.getDate()+1)}return out};
+const perBus=()=>[...picked].sort((a,b)=>a-b).map(i=>{const l=found.filter(t=>t.bus===i);return[buses[i],l.length,fmt(total(l)),l.length?fmt(Math.round(total(l)/l.length)):'-']});
+$('sGo').onclick=()=>{const a=$('sFrom').value,z=$('sTo').value;$('sResult').hidden=true;
+ if(!picked.size){$('sMsg').textContent='Select at least one bus.';return}
+ if(a&&z&&span(a,z).at(-1)<z){$('sMsg').textContent='Choose a range of one year or less.';return}
+ if(!a||!z||a>z){$('sMsg').textContent='Choose a From date that is not after the To date.';return}
+ range=[a,z];found=trips.filter(t=>picked.has(t.bus)&&t.date>=a&&t.date<=z).sort((x,y)=>(x.bus-y.bus)||(x.date+x.dep).localeCompare(y.date+y.dep));
+ $('sMsg').textContent='';$('sTitle').textContent=nice(a)+' to '+nice(z);
+ $('sCards').replaceChildren(...perBus().map(([n,c,tot,av])=>{const d=el('div');d.className='card';d.append(el('strong',n),el('b',c+' trips'),el('span','Total '+tot),el('span','Average '+av));return d}));
+ $('sRows').replaceChildren(...(found.length?found.map(t=>row(cells(t))):[empty(7)]));$('sXl').disabled=!found.length;$('sResult').hidden=false};
+$('sXl').onclick=async()=>{const filename='bus-report-'+range[0]+'-to-'+range[1]+'.xlsx',data=xlsx([['Date sheet',monthSheet({dates:span(range[0],range[1]),ids:[...picked].sort((a,b)=>a-b),title:nice(range[0])+' to '+nice(range[1])})],['Bus report',[['Bus','Trips','Total time','Average'],...perBus()]],['Trips',[['Date','Bus','From','To','Departed','Arrived','Travel time','Note'],...found.map(t=>[...cells(t),t.note||''])]]]);
+ try{if(window.claude?.use){const d=await dl;if(!d){$('sMsg').textContent='Download is not available in this view.';return}await d.save({filename,data})}else{const a=el('a');a.href=URL.createObjectURL(data);a.download=filename;a.click()}$('sMsg').textContent=filename+' is ready.'}catch(e){$('sMsg').textContent='The file was not saved. Try again.'}};
+busChoices();setRange(back(6));$('side').addEventListener('click',()=>{busChoices();stale()});
+const ampm=()=>{for(const id of['dep','arr']){const v=mins($(id).value);$(id+'AP').textContent=v===null?'--':v<720?'AM':'PM'}};
+const preview1=preview;preview=()=>{preview1();ampm()};
+$('f').addEventListener('input',ampm);$('f').addEventListener('click',()=>setTimeout(ampm));$('f').addEventListener('keyup',ampm);$('side').addEventListener('click',ampm);document.addEventListener('keyup',ampm);
+for(const id of['dep','arr'])$(id).addEventListener('keydown',e=>{if(e.altKey||e.ctrlKey||e.metaKey||(e.key!=='Delete'&&e.key!=='Backspace'))return;
+ const x=e.target;if(e.key==='Backspace'&&x.selectionStart!==x.selectionEnd)return;e.preventDefault();
+ const d=e.key==='Delete'?'':x.value.replace(/\D/g,'').slice(0,-1);x.value=d.length>2?d.slice(0,-2)+':'+d.slice(-2):d;preview()});
+function busStatus(){const used=new Set(trips.filter(t=>t.date===formDate).map(t=>t.bus));$('stTitle').textContent='Bus status · '+nice(formDate);$('svTitle').textContent='Saved · '+nice(formDate);$('busCount').textContent=used.size+' with a trip on this date (green), '+(buses.length-used.size)+' without. Click a number to select it.';
+ $('busStatus').replaceChildren(...buses.map((n,i)=>{const b=el('button',n);b.type='button';if(used.has(i))b.className='main';b.onclick=()=>{$('bus').value=n;$('dep').focus()};return b}))}
+const todayList0=todayList;todayList=()=>{todayList0();busStatus()};
+$('side').addEventListener('click',busStatus);$('f').addEventListener('submit',busStatus);$('undo').addEventListener('click',busStatus);document.addEventListener('keyup',e=>{if(e.key==='Enter'||e.altKey)busStatus()});
+sideBtn('⛶ Full screen','',()=>{const d=document;(d.fullscreenElement?d.exitFullscreen():d.documentElement.requestFullscreen())?.catch(()=>{})});
+$('shDl').onclick=async()=>{const k=kind;kind='full';await download();kind=k;$('shNote').textContent=$('xnote').textContent};
+const setDate0=setFormDate;setFormDate=v=>{setDate0(v);todayList()};
+let allDates=true,listed=[];
+function removeTrips(gone){const before=trips;trips=trips.filter(t=>!gone.includes(t));if(!save('st_trips',trips)){trips=before;$('delMsg').textContent='This browser blocked saving, so nothing was deleted.';return}draw();todayList()}
+function delButton(t){const b=el('button','Delete');b.type='button';b.className='danger';b.onclick=()=>{if(b.dataset.sure)removeTrips([t]);else{b.dataset.sure=1;b.textContent='Confirm delete'}};return b}
+function disarm(){$('delShown').dataset.sure='';$('delShown').textContent='🗑 Delete all shown';$('delNo').hidden=true;$('delMsg').textContent=''}
+function tripList(){disarm();const q=$('search').value.trim().toLowerCase();
+ listed=(allDates?[...trips].sort((a,b)=>(b.date+b.dep).localeCompare(a.date+a.dep)):shown()).filter(t=>[...cells(t),t.note||''].join(' ').toLowerCase().includes(q));
+ $('lAll').className=allDates?'main':'';$('lSel').className=allDates?'':'main';$('th').textContent='Trips · '+(allDates?'All dates':period())+' ('+listed.length+')';
+ $('rows').replaceChildren(...listed.map(t=>{const tr=row(cells(t));if(t.note)tr.children[6].textContent+=' · '+t.note;const ed=el('button','Edit');ed.type='button';ed.onclick=()=>editTrip(t);const td=el('td');td.append(ed,' ',delButton(t));tr.append(td);return tr}));
+ if(!listed.length)$('rows').append(empty(8));$('delShown').disabled=!listed.length}
+const draw1=draw;draw=()=>{draw1();[...shown()].forEach((t,i)=>{const td=el('td');td.append(delButton(t));$('shRows').children[i].append(td)});tripList()};
+$('search').oninput=tripList;
+$('lAll').onclick=()=>{allDates=true;tripList()};$('lSel').onclick=()=>{allDates=false;mode='day';draw()};
+$('delNo').onclick=disarm;
+$('delShown').onclick=()=>{const b=$('delShown');if(b.dataset.sure){removeTrips(listed);return}b.dataset.sure=1;b.textContent='Yes, delete '+listed.length+' trips';$('delNo').hidden=false;$('delMsg').textContent='Deleted trips cannot be brought back without a backup file.'};
+$('side').addEventListener('click',()=>draw());document.addEventListener('keydown',e=>{if(e.altKey&&/Digit5/.test(e.code))draw()});
+draw();
+recentBus();todayList();options();show('dash');tick();setInterval(tick,1000);setFormDate(today());fillPlaces();draw();preview();
+</script>
+
+</body></html>
