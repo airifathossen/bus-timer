@@ -171,6 +171,58 @@ input,select,textarea{box-shadow:none;border:1.5px solid var(--line)}
 #f input,#f select,#f .field>button,#f input::placeholder,#f .ap,#f button:not(.main){color:var(--ink)}
 #f input::placeholder{opacity:.7}
 button.danger{color:var(--bad);border-color:var(--bad)}
+/* ---- phone polish ---- */
+@media(max-width:820px){
+body{font-size:14px}
+.shell{padding-left:max(10px,env(safe-area-inset-left,0px));padding-right:max(10px,env(safe-area-inset-right,0px))}
+main{padding-block:10px;gap:12px}
+.shell main>header{padding:10px 14px;border-radius:16px}
+h1{font-size:1.45rem}h2{font-size:1.2rem}
+section,details{padding:14px;border-radius:16px}
+#clock{font-size:clamp(2.6rem,15vw,3.6rem)}
+#dash .chips{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#dash .chips .main{padding:12px 6px;font-size:.85rem}
+#statBtn{padding:12px}
+.tiles.four{grid-template-columns:1fr 1fr;gap:8px}
+.tiles div{padding:10px}.tiles b{font-size:1.2rem}
+.report{gap:12px}
+/* form: pairs side by side */
+form#f{grid-template-columns:1fr 1fr;gap:10px}
+#f .field:first-child,#f .field:has(#bus),#f .wide,#f #swap{grid-column:1/-1}
+#f label,#f .field{font-size:.72rem}
+#f input,#f select,#f .field>button,#f button{min-height:46px;font-size:15px}
+#f #from,#f #to{padding-left:8px;padding-right:4px;font-size:13px}
+.time input{min-width:0;padding-left:8px}
+.time button{padding:0 10px}
+.tp{position:fixed;left:50%!important;right:auto!important;top:50%;transform:translate(-50%,-50%);width:min(340px,92vw);max-height:92vh;overflow:auto;z-index:40}
+#pop,#busPop{position:fixed;left:50%!important;right:auto!important;top:50%;transform:translate(-50%,-50%);width:min(360px,94vw);max-height:80vh;overflow:auto;z-index:40;box-shadow:0 0 0 100vmax rgba(0,0,0,.45),0 18px 44px rgba(0,0,0,.4)}
+.tp{box-shadow:0 0 0 100vmax rgba(0,0,0,.45),0 18px 44px rgba(0,0,0,.4)}
+.bgrid{grid-template-columns:repeat(3,minmax(0,1fr))}
+.sgrid{grid-template-columns:repeat(3,minmax(0,1fr))}
+.board{padding:12px}.big{font-size:2.6rem}
+.side2{gap:12px}
+/* bottom bar: icon over label */
+#side{gap:4px;padding:6px max(6px,env(safe-area-inset-right,0px)) calc(6px + env(safe-area-inset-bottom,0px)) max(6px,env(safe-area-inset-left,0px));border-radius:16px 16px 0 0;box-shadow:0 -6px 24px rgba(0,0,0,.18)}
+#side button{flex:0 0 72px;flex-direction:column;gap:0;min-height:54px;padding:4px 2px;font-size:.66rem;line-height:1.15;border-radius:12px}
+#side button span{display:block;text-align:center;overflow-wrap:anywhere}
+.shell main{padding-bottom:96px}
+#cal .calgrid button{height:40px}
+table{font-size:.8rem}th,td{padding:8px 6px}
+.chips button{padding:8px 10px}
+}
+#side .ic{font-size:1.15rem;line-height:1}
+@media(min-width:821px){#side button{justify-content:flex-start;gap:8px}#side .tx{flex:1;text-align:left}}
+@media(max-width:820px){#side .ic{display:block}#side .tx{display:block;text-align:center}}
+@media(max-width:820px){
+section,details,.board,header{backdrop-filter:none;-webkit-backdrop-filter:none}
+section:has(#f){z-index:auto;position:static}
+#f .field:has(#date){grid-column:1/-1}
+.tp .dial{width:min(260px,100%);margin-inline:auto}
+.tp{padding:10px}.thead{padding:4px}#f .thead button{font-size:1.8rem;min-height:44px}
+#f .dial button{width:30px;height:30px;line-height:30px;font-size:.75rem}
+.tp .chips{gap:6px}
+#pop,#busPop,.tp{z-index:60}
+}
 </style>
 <div class="shell"><nav id="side" aria-label="Features"></nav>
 <main>
@@ -395,7 +447,7 @@ $('rs').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const j=JS
  trips=j.trips;places=j.places;buses.splice(0,35,...j.buses);[...$('names').children].forEach((x,i)=>x.value=buses[i]);options();fillPlaces();draw();$('bmsg').textContent='Restored '+trips.length+' trips.'}catch(x){$('bmsg').textContent='This file could not be restored. Choose a backup made by this app.'}e.target.value=''};
 placeBox.open=regBox.open=true;
 function show(id){if(matchMedia('(max-width:820px)').matches)setTimeout(()=>{scrollTo(0,0);$('side').querySelector('[aria-current=page]')?.scrollIntoView({block:'nearest',inline:'center'})});for(const[k,,els]of views)els.forEach(e=>e.hidden=k!==id);for(const b of $('side').querySelectorAll('[data-v]'))b.setAttribute('aria-current',b.dataset.v===id?'page':'false');$('pop').hidden=true;if(id==='dash')dashboard()}
-const sideBtn=(label,key,fn)=>{const b=el('button');b.type='button';b.append(el('span',label),el('kbd',key));b.onclick=fn;$('side').append(b);return b};
+const sideBtn=(label,key,fn)=>{const b=el('button');b.type='button';const m=/^(\S+)\s+(.*)$/.exec(label)||[0,'',label];const ic=el('span',m[1]);ic.className='ic';const tx=el('span',m[2]);tx.className='tx';b.append(ic,tx,el('kbd',key));b.onclick=fn;$('side').append(b);return b};
 views.slice(0,-1).forEach(([id,label],i)=>sideBtn(label,'Alt '+((i+1)%10),()=>show(id)).dataset.v=id);
 sideBtn('⬇️ Excel download','Alt X',()=>openExcel()).dataset.v='excel';
 sideBtn('🌓 Light / dark','',()=>{const h=document.documentElement,d=h.dataset.theme?h.dataset.theme==='dark':matchMedia('(prefers-color-scheme:dark)').matches;h.dataset.theme=d?'light':'dark'});
